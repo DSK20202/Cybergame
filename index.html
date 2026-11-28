@@ -1,5 +1,4 @@
 
- 
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -50,7 +49,7 @@ h3{margin:10px 0 6px;font-size:18px;font-weight:800}
 .log{display:block;width:100%;text-align:left;font:13px 'Rubik',monospace;font-weight:600;background:var(--sf);color:var(--ink);border:3px solid var(--ln);border-radius:14px;padding:9px 12px;margin:6px 0;cursor:pointer}
 .log.sel{border-color:var(--yl);background:rgba(255,200,50,.2)}.log.bad{border-color:var(--no);background:rgba(240,68,100,.18)}.log.good{border-color:var(--ok);background:rgba(18,183,106,.18)}
 .big{font:800 34px 'Rubik',monospace;letter-spacing:.08em;text-align:center;word-break:break-word}
-.inp{width:100%;box-sizing:border-box;font:800 18px 'Rubik',sans-serif;padding:12px 14px;border-radius:16px;border:3px solid var(--ln);background:var(--sf);color:var(--ink);margin:6px 0}
+.inp{width:100%;box-sizing:border-box;font:800 16px 'Rubik',sans-serif;padding:12px 14px;border-radius:16px;border:3px solid var(--ln);background:var(--sf);color:var(--ink);margin:6px 0}
 .row{display:flex;gap:10px;align-items:center}
 #arena{position:relative;height:430px;border-radius:24px;background:var(--sf);border:3px solid var(--ln);overflow:hidden;touch-action:manipulation}
 .fall{position:absolute;top:0;left:0;font-size:40px;border:0;background:none;cursor:pointer;padding:6px;line-height:1}
@@ -75,8 +74,8 @@ h3{margin:10px 0 6px;font-size:18px;font-weight:800}
 table.adm{width:100%;border-collapse:collapse;font-size:13px}.adm td,.adm th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}
 .foot{text-align:center;margin-top:30px}.foot p{margin:0 0 8px;font-weight:800;font-style:italic;letter-spacing:.04em}
 .foot button.logo-btn{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:6px}
-.foot img{width:96px;height:96px;object-fit:contain;border-radius:22px;background:var(--sf);border:3px solid var(--ln);transition:transform .15s}
-.foot button.logo-btn:hover img{transform:scale(1.04)}
+.foot img{width:108px;height:108px;object-fit:contain;border-radius:22px;background:rgba(15,10,36,.72);border:3px solid var(--ln);padding:6px;box-shadow:0 0 18px rgba(108,61,244,.35);transition:transform .15s}
+.foot button.logo-btn:hover img{transform:scale(1.05)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none;max-width:90%;text-align:center}
 .end{text-align:center;padding-top:10px}.end .t{font-size:56px}.end h2{font-size:30px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -84,56 +83,24 @@ table.adm{width:100%;border-collapse:collapse;font-size:13px}.adm td,.adm th{pad
 <canvas id="bg"></canvas>
 <div class="w"><div id="top"></div><main id="app"></main></div><div id="toast" role="status"></div>
 <script>
-
-
 /* ============ RÉGLAGES À MODIFIER ============ */
-const MUSIC_SRC='Daft%20Punk%20-%20Veridis%20Quo%20%28Official%20Audio%29%20[TCd6PfxOy0Y].mp3';
+const MUSIC_SRC='quest-water';
 const LOGO_SRC='Logo_graffiti_néon_CHZ-removebg-preview.png';
 const ADMIN_CODE='DSK001';
 /* ============================================= */
 
-/* ---------- MUSIQUE & EFFETS ---------- */
-const mus=new Audio();mus.loop=true;mus.volume=.55;let AC_,mt,ms=0;
-const AC=()=>AC_||(AC_=new(window.AudioContext||window.webkitAudioContext)());
-function tone(f,t,d,ty,v){try{const a=AC(),o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
-const MEL=[329.63,392.00,440.00,523.25,440.00,392.00,329.63,392.00,493.88,587.33,523.25,493.88,440.00,523.25,659.25,587.33];
-const BAS=[130.81,130.81,110.00,110.00,87.31,87.31,98.00,98.00];
-const ARP=[261.63,329.63,392.00,523.25];
-function music(){
-  if(D.mute)return;
-  const src=(CFG.music||MUSIC_SRC||'').trim();
-  if(src){
-    if(mt){clearInterval(mt);mt=null}
-    if(mus.getAttribute('src')!==src){mus.src=src;mus.load()}
-    if(mus.paused){mus.play().catch(()=>{})}
-    return;
-  }
-  mus.pause();
-  try{AC().resume()}catch(e){}
-  if(mt)return;
-  mt=setInterval(()=>{if(D.mute)return;try{const ctx=AC();if(ctx.state==='suspended')ctx.resume();const t=ctx.currentTime;const mod=ms%64<32?1:(ms%64<48?1.05946:1.12246);tone(MEL[ms%MEL.length]*mod,t,.24,'triangle',.045);if(ms%2===0)tone(BAS[(ms>>1)%BAS.length]*mod,t,.44,'sine',.065);if(ms%4===0)tone(ARP[(ms>>2)%ARP.length]*mod,t+.06,.18,'sine',.025);ms++}catch(e){}},220);
-}
-function sfx(k){if(D.mute)return;try{const t=AC().currentTime;(k==='ok'?[660,880]:k==='ko'?[220,150]:[523,659,784,1047]).forEach((f,i)=>tone(f,t+i*.09,.25,k==='ko'?'sawtooth':'triangle',.12))}catch(e){}}
+const $=s=>document.querySelector(s),app=$('#app'),shuf=a=>[...a].sort(()=>Math.random()-.5),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+const esc=s=>String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+const hs=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return(h>>>0).toString(36)};
+const def0=()=>({xp:0,coins:80,best:{},streak:0,day:'',seen:{},tro:[],games:0,logins:0,history:[],owned:['av-default','cp-none'],avatar:'av-default',pet:'cp-none'});
+let S=def0(),D={theme:'',mute:0,p:'',c:''},ME=null,cur={},dbl=0,DB=null,USER=null,CFG={},selectedPlayerId=null;
+try{Object.assign(D,JSON.parse(localStorage.getItem('cqd')||'{}'))}catch(e){}
+try{const savedCfg=JSON.parse(localStorage.getItem('cqc')||'null');if(savedCfg&&typeof savedCfg==='object')CFG=savedCfg}catch(e){}
+const saveD=()=>{try{localStorage.setItem('cqd',JSON.stringify(D))}catch(e){}},td=new Date().toISOString().slice(0,10);
+const lvl=()=>Math.floor(S.xp/150)+1,dark=()=>D.theme?D.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+const applyTheme=()=>D.theme?document.documentElement.setAttribute('data-theme',D.theme):document.documentElement.removeAttribute('data-theme');
+const toast=m=>{const e=$('#toast');if(!e)return;e.textContent=m;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2600)};
 
-/* ---------- LOGO CHZ & RÉGLAGES ---------- */
-const DEFLOGO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#6c3df4"/><text x="48" y="58" font-size="30" font-weight="800" font-family="sans-serif" text-anchor="middle" fill="#ffc832">chz</text></svg>');
-const logo=()=>((CFG.logo||LOGO_SRC||'').trim())||DEFLOGO;
-function applyCfg(){
-  document.querySelectorAll('.foot img').forEach(i=>i.src=logo());
-  const m=(CFG.music||MUSIC_SRC||'').trim();
-  if(m){
-    if(mt){clearInterval(mt);mt=null}
-    if(mus.getAttribute('src')!==m){mus.src=m;mus.load()}
-    if(!D.mute&&ME)mus.play().catch(()=>{});
-  }else{
-    mus.pause();
-    mus.removeAttribute('src');
-    if(!D.mute&&ME)music();
-  }
-}
-const foot=()=>`<div class="foot"><p>From infinity and Beyond</p><button type="button" class="logo-btn" data-adm="1" aria-label="Accéder à l’administration via le logo chz"><img src="${logo()}" alt="Logo chz"><span class="f">Admin chz</span></button></div>`;
-
- 
 /* ---------- BOUTIQUE : AVATARS & COMPAGNONS ---------- */
 const AVATARS=[
   {id:'av-default',e:'🛡️',n:'Gardien cadet',d:'Avatar de départ éthique',price:0},
@@ -168,13 +135,67 @@ const persist=async()=>{if(!ME)return;if(Object.keys(S.seen).length>500)S.seen={
   try{if(DB){const s=await T(DB.doc('config/site').get());if(s&&s.exists){CFG=Object.assign({},CFG,s.data());applyCfg()}}}catch(e){}
 })();
 
+/* ---------- AMBIANCE FLOTTE / QUÊTE ---------- */
+let AC_,musTimer=null,musStep=0,musPlaying=false;
+const AC=()=>AC_||(AC_=new(window.AudioContext||window.webkitAudioContext)());
+const freq=n=>440*Math.pow(2,(n-69)/12);
+const PAD=[57,60,64,67,64,60,55,59,62,67,62,59];
+const DROP=[76,81,83,79,84,81,76,79,83,86,81,79];
 
+function splash(midi,dur,vol,slideTo){
+  try{
+    const a=AC(),t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();
+    f.type='bandpass';f.frequency.setValueAtTime(freq(midi)*1.6,t);f.Q.value=4.5;
+    o.type='sine';
+    o.frequency.setValueAtTime(freq(midi),t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(freq(slideTo),t+dur);
+    g.gain.setValueAtTime(.0005,t);
+    g.gain.linearRampToValueAtTime(vol,t+.03);
+    g.gain.exponentialRampToValueAtTime(.0004,t+dur);
+    o.connect(f);f.connect(g);g.connect(a.destination);
+    o.start(t);o.stop(t+dur+.04);
+  }catch(e){}
+}
+
+function tickBeat(){
+  if(D.mute||!musPlaying)return;
+  const i=musStep%PAD.length;
+  if(i%3===0)splash(PAD[i],1.35,.018);
+  if(i%2===0||musStep%5===0){
+    const d=DROP[(musStep+R(3))%DROP.length];
+    splash(d,.22,.022,d+4);
+  }
+  musStep++;
+}
+
+function music(forcePlay){
+  if(D.mute){musPlaying=false;clearInterval(musTimer);musTimer=null;return}
+  try{if(AC().state==='suspended')AC().resume()}catch(e){}
+  if(forcePlay||!musPlaying){
+    musPlaying=true;
+    clearInterval(musTimer);
+    tickBeat();
+    musTimer=setInterval(tickBeat,420);
+  }
+}
+const sfx=()=>{};
 
 /* ---------- FOND ANIMÉ ---------- */
 (function(){const c=$('#bg'),x=c.getContext&&c.getContext('2d');if(!x)return;let dr=[];const rs=()=>{c.width=innerWidth||360;c.height=innerHeight||640;dr=Array.from({length:Math.max(1,Math.ceil(c.width/22))},()=>R(40))};rs();addEventListener('resize',rs);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let lt=0;const CH='01ABCDEF{}<>/$#@'.split('');
 const L=ts=>{if(ts-lt>80){lt=ts;x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.1)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';x.font='16px monospace';dr.forEach((y,i)=>{x.fillStyle=R(9)?'rgba(108,61,244,.4)':'rgba(255,79,154,.5)';x.fillText(pick(CH),i*22,y*20);dr[i]=y*20>c.height&&R(10)>8?0:y+1})}requestAnimationFrame(L)};requestAnimationFrame(L)})();
 
- 
+/* ---------- LOGO CHZ & RÉGLAGES ---------- */
+const DEFLOGO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#6c3df4"/><text x="48" y="58" font-size="30" font-weight="800" font-family="sans-serif" text-anchor="middle" fill="#ffc832">chz</text></svg>');
+const logo=()=>((CFG.logo||LOGO_SRC||'').trim())||DEFLOGO;
+function applyCfg(){
+  document.querySelectorAll('.foot img').forEach(i=>{
+    i.onerror=()=>{i.onerror=null;i.src=DEFLOGO};
+    i.src=logo();
+  });
+  if(!D.mute)music(true);
+}
+const foot=()=>`<div class="foot"><p>From infinity and Beyond</p><button type="button" class="logo-btn" data-adm="1" aria-label="Accéder à l’administration via le logo chz"><img src="${logo()}" alt="Logo chz"><span class="f">Admin chz</span></button></div>`;
+
 /* ---------- CONNEXION ---------- */
 const rc=()=>[0,0,0].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[R(32)]).join('');
 function hdr(){
@@ -183,7 +204,7 @@ function hdr(){
   `<span style="flex:1"></span><button type="button" class="mute" data-thm="1" aria-label="Mode sombre">${dark()?'☀️':'🌙'}</button><button type="button" class="mute" data-m="1" aria-label="Musique">${D.mute?'🔇':'🎵'}</button>`+
   (ME?`<div class="st" style="flex-basis:100%">Niveau ${lvl()} · ${S.xp} XP<div class="xb"><i style="width:${S.xp%150/1.5}%"></i></div></div><span class="pill">🔥 ${S.streak}</span><span class="pill">🪙 ${S.coins}</span>`:'');
 }
-function loginView(msg){hdr();app.innerHTML=`<div class="end"><div class="t">🛡️</div><h2>CyberQuest</h2><p class="f">Choisis un pseudo et un code de 3 caractères (lettres ou chiffres). Avec le même pseudo et le même code, tu retrouves ta partie sur cet appareil.</p><input class="inp" id="ps" maxlength="12" placeholder="Ton pseudo" value="${esc(D.p)}" autocomplete="off"><div class="row"><input class="inp" id="cd" maxlength="3" placeholder="Code" value="${esc(D.c)}" autocomplete="off" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button type="button" class="b yl" data-rc="1" aria-label="Code au hasard">🎲</button></div><button type="button" class="b" style="width:100%;margin-top:8px" data-login="1">Entrer</button><p class="f" id="lm">${msg||''}</p></div>`+foot()}
+function loginView(msg){hdr();app.innerHTML=`<div class="end"><div class="t">🛡️</div><h2>CyberQuest</h2><p class="f">Choisis un pseudo et un code de 3 caractères (lettres ou chiffres). Avec le même pseudo et le même code, tu retrouves ta partie sur cet appareil.</p><input class="inp" id="ps" maxlength="12" placeholder="Ton pseudo" value="${esc(D.p)}" autocomplete="off"><div class="row"><input class="inp" id="cd" maxlength="3" placeholder="Code" value="${esc(D.c)}" autocomplete="off" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button type="button" class="b yl" data-rc="1" aria-label="Code au hasard">🎲</button></div><button type="button" class="b" style="width:100%;margin-top:8px" data-login="1">Entrer</button><p class="f" id="lm">${msg||''}</p></div>`+foot();applyCfg()}
 
 async function login(){
   const p=$('#ps').value.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,12);
@@ -200,7 +221,7 @@ async function login(){
   S.logins++;
   const ev={p,id,t:Date.now(),l:lvl(),n:S.logins},L=lget('cql')||[];L.push(ev);lset('cql',L.slice(-100));
   await persist();
-  music();
+  music(true);
   toast(localObj?'Partie chargée ✔ Bon retour '+p:'Nouvelle partie créée. Retiens ton code '+c);
   go('h');
   if(DB){
@@ -279,22 +300,22 @@ function fin(g,score,msg){
   dbl=0;
   const nt=[];TR.forEach((t,i)=>{if(!S.tro.includes(i)&&t[3](S)){S.tro.push(i);nt.push(t)}});
   persist();hdr();sfx('win');
-  app.innerHTML=`<div class="end"><div class="t">${score>=150?'🏆':score>=60?'🎉':'💪'}</div><h2>${score} points</h2><p>${esc(msg)}</p><p><span class="pill">🪙 +${coins}</span> <span class="pill">✨ +${xp} XP</span>${rec?' <span class="pill">🏅 Record !</span>':''}${lvl()>l0?' <span class="pill">⬆️ Niveau '+lvl()+'</span>':''}</p>${nt.map(t=>`<div class="tro"><span class="e">${t[0]}</span><div><b>Trophée : ${esc(t[1])}</b><p class="f">${esc(t[2])}</p></div></div>`).join('')}<p class="f">Record à battre : ${S.best[g.id]} points. Encore une partie ?</p><div class="two"><button type="button" class="b" data-play="${g.id}">Rejouer</button><button type="button" class="b yl" data-t="h">Accueil</button></div></div>`+foot();
+  app.innerHTML=`<div class="end"><div class="t">${score>=150?'🏆':score>=60?'🎉':'💪'}</div><h2>${score} points</h2><p>${esc(msg)}</p><p><span class="pill">🪙 +${coins}</span> <span class="pill">✨ +${xp} XP</span>${rec?' <span class="pill">🏅 Record !</span>':''}${lvl()>l0?' <span class="pill">⬆️ Niveau '+lvl()+'</span>':''}</p>${nt.map(t=>`<div class="tro"><span class="e">${t[0]}</span><div><b>Trophée : ${esc(t[1])}</b><p class="f">${esc(t[2])}</p></div></div>`).join('')}<p class="f">Record à battre : ${S.best[g.id]} points. Encore une partie ?</p><div class="two"><button type="button" class="b" data-play="${g.id}">Rejouer</button><button type="button" class="b yl" data-t="h">Accueil</button></div></div>`+foot();applyCfg()
 }
-function over(g,score,msg,resume){clearTimeout(cur.tm);cur.stop&&cur.stop();if(S.coins>=30&&!cur.rv0){cur.rv0=1;cur.rv=()=>{S.coins-=30;persist();hdr();resume()};cur.fn=()=>fin(g,score,msg);app.innerHTML=`<div class="end"><div class="t">💥</div><h2>Perdu à ${score} points</h2><p>Tu veux continuer avec 1 vie ?</p><button type="button" class="b yl" style="width:100%" data-rv="1">🪙 30 : continuer</button><br><br><button type="button" class="b" style="width:100%" data-fin="1">Terminer</button></div>`+foot()}else fin(g,score,msg)}
+function over(g,score,msg,resume){clearTimeout(cur.tm);cur.stop&&cur.stop();if(S.coins>=30&&!cur.rv0){cur.rv0=1;cur.rv=()=>{S.coins-=30;persist();hdr();resume()};cur.fn=()=>fin(g,score,msg);app.innerHTML=`<div class="end"><div class="t">💥</div><h2>Perdu à ${score} points</h2><p>Tu veux continuer avec 1 vie ?</p><button type="button" class="b yl" style="width:100%" data-rv="1">🪙 30 : continuer</button><br><br><button type="button" class="b" style="width:100%" data-fin="1">Terminer</button></div>`+foot();applyCfg()}else fin(g,score,msg)}
 const hud=()=>{const e=$('#hud');if(!e)return;const av=getAv(),pt=getPet();e.innerHTML=`<div class="hud"><span>${av.e} ${pt.id!=='cp-none'?pt.e:''} ${'❤️'.repeat(Math.max(0,cur.lives))}${'🖤'.repeat(Math.max(0,3-cur.lives))}</span><span>${cur.combo>1?'🔥 combo ×'+(1+Math.floor(cur.combo/3)):''}</span><span>⭐ ${cur.score}</span></div>`};
 
 function binary(g,genFn){const q=g.id==='su'?uni(allItems()):null;let i=0,pool=genFn?null:uni(POOL[g.id]()).slice(0,15);cur={g,lives:3,combo:0,score:0,ok:0};
 const step=()=>{if(cur.lives<=0)return over(g,cur.score,cur.ok+' bonnes réponses',()=>{cur.lives=1;step()});if(pool&&i>=pool.length)return fin(g,cur.score,cur.ok+' bonnes réponses sur '+pool.length);
 const it=genFn?genFn(i):g.id==='su'?q[i%q.length]:pool[i],T=pool?Math.max(3,g.T-i*.2):Math.max(2.2,g.T-i*.1);cur.lock=0;cur.it=it;
-app.innerHTML=`<div id="hud"></div>${g.id==='br'?`<div class="f" style="text-align:center">Vague ${1+(i/6|0)} · série ${cur.ok}</div>`:''}${it.r?`<div class="rules">${it.r}</div>`:''}<div class="tb"><i id="tb" style="transition:transform ${T}s linear"></i></div><div class="card pp">${it.h}</div><div class="two"><button type="button" class="b ${it.c?it.c[0]:'no'}" data-a="0">${esc(it.L[0])}</button><button type="button" class="b ${it.c?it.c[1]:'ok'}" data-a="1">${esc(it.L[1])}</button></div><div id="fb"></div>`+foot();hud();
+app.innerHTML=`<div id="hud"></div>${g.id==='br'?`<div class="f" style="text-align:center">Vague ${1+(i/6|0)} · série ${cur.ok}</div>`:''}${it.r?`<div class="rules">${it.r}</div>`:''}<div class="tb"><i id="tb" style="transition:transform ${T}s linear"></i></div><div class="card pp">${it.h}</div><div class="two"><button type="button" class="b ${it.c?it.c[0]:'no'}" data-a="0">${esc(it.L[0])}</button><button type="button" class="b ${it.c?it.c[1]:'ok'}" data-a="1">${esc(it.L[1])}</button></div><div id="fb"></div>`+foot();applyCfg();hud();
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#tb');if(b)b.style.transform='scaleX(0)'}));cur.tm=setTimeout(()=>cur.ans(-1),T*1000)};
 cur.ans=a=>{if(cur.lock)return;cur.lock=1;clearTimeout(cur.tm);const it=cur.it,ok=a===it.ans;S.seen[hs(it.h)]=(S.seen[hs(it.h)]||0)+1;if(ok){cur.combo++;cur.ok++;cur.score+=10*(1+Math.floor(cur.combo/3))}else{cur.lives--;cur.combo=0}sfx(ok?'ok':'ko');hud();document.querySelectorAll('.two button').forEach(b=>b.disabled=true);
 $('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?pick(['Bien joué !','Boom !','Exact !','Quel réflexe !']):a<0?'Trop lent !':'Oups !'}</b> ${it.why}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-nx="1">Suite</button>`;cur.tm=setTimeout(cur.next,ok?1500:3200)};
 cur.next=()=>{clearTimeout(cur.tm);i++;step()};step()}
 
 function rush(){const g=GM('ru');cur={g,lives:3,combo:0,score:0,kills:0};let it=[],last=0,t=0,nx=0,dead=0,raf;
-app.innerHTML=`<div id="hud"></div><div id="arena"></div><p class="f" style="text-align:center">Touche les 🦠 · épargne les 📄 · 💣 détruit tous les virus · ça accélère sans cesse</p>`+foot();const ar=$('#arena');hud();
+app.innerHTML=`<div id="hud"></div><div id="arena"></div><p class="f" style="text-align:center">Touche les 🦠 · épargne les 📄 · 💣 détruit tous les virus · ça accélère sans cesse</p>`+foot();applyCfg();const ar=$('#arena');hud();
 const kill=o=>{o.x=1;o.el.remove()},bump=()=>{cur.combo++;cur.kills++;cur.score+=10*(1+(cur.combo/5|0));hud()};
 const lose=()=>{cur.lives--;cur.combo=0;sfx('ko');hud();if(cur.lives<=0){cur.stop();over(g,cur.score,cur.kills+' virus détruits',()=>{cur.lives=1;it.forEach(kill);it=[];t*=.6;dead=0;last=0;hud();raf=requestAnimationFrame(loop)})}};
 cur.stop=()=>{dead=1;cancelAnimationFrame(raf)};
@@ -308,14 +329,14 @@ const DW=['PORT','CLE','HASH','PATCH','TOKEN','PROXY','VPN','MFA','SSH','TLS','C
 const can=(w,rack)=>{const r=[...rack];for(const c of w){const i=r.indexOf(c);if(i<0)return false;r.splice(i,1)}return true};
 function scrabble(){const g=GM('sc');cur={g,lives:3,combo:0,score:0};let wave=0,rack,sel,found,hp,def,tl,iv,seed;
 const poss=()=>DW.filter(w=>can(w,rack)&&!found.some(f=>f[0]===w)).slice(0,10).join(', ');
-const draw=m=>{app.innerHTML=`<div id="hud"></div><div class="f" style="text-align:center">Vague ${wave} · attaque de ${hp} PV · un mot de ${seed.length} lettres existe</div><div class="tb" style="margin:6px 0"><i style="width:${Math.min(100,def/hp*100)}%;transform:none;background:var(--ok)"></i></div><div class="hud"><span id="tm">⏱️ ${tl}s</span><span>🛡️ ${def}/${hp}</span></div><div class="big" style="font-size:28px;min-height:42px">${sel.map(i=>rack[i]).join('')||'…'}</div><div class="wc">${rack.map((c,i)=>`<button type="button" class="tl" data-tl="${i}" ${sel.includes(i)?'disabled':''}>${c}</button>`).join('')}</div><div class="two"><button type="button" class="b no" data-sx="1">⌫ Retour</button><button type="button" class="b ok" data-sv="1">🛡️ Poser le mot</button></div><div class="f">${found.map(w=>w[0]+' (+'+w[1]+')').join(' · ')}</div>${m||''}`+foot();hud()};
+const draw=m=>{app.innerHTML=`<div id="hud"></div><div class="f" style="text-align:center">Vague ${wave} · attaque de ${hp} PV · un mot de ${seed.length} lettres existe</div><div class="tb" style="margin:6px 0"><i style="width:${Math.min(100,def/hp*100)}%;transform:none;background:var(--ok)"></i></div><div class="hud"><span id="tm">⏱️ ${tl}s</span><span>🛡️ ${def}/${hp}</span></div><div class="big" style="font-size:28px;min-height:42px">${sel.map(i=>rack[i]).join('')||'…'}</div><div class="wc">${rack.map((c,i)=>`<button type="button" class="tl" data-tl="${i}" ${sel.includes(i)?'disabled':''}>${c}</button>`).join('')}</div><div class="two"><button type="button" class="b no" data-sx="1">⌫ Retour</button><button type="button" class="b ok" data-sv="1">🛡️ Poser le mot</button></div><div class="f">${found.map(w=>w[0]+' (+'+w[1]+')').join(' · ')}</div>${m||''}`+foot();applyCfg();hud()};
 const deal=()=>{wave++;seed=pick(DW.filter(w=>w.length>=6));rack=shuf([...seed,...[...Array(Math.max(1,9-seed.length))].map(()=>pick('AEIOURSTNLCDP'.split('')))]);sel=[];found=[];def=0;hp=14+wave*5;tl=Math.max(30,60-wave*3);cur.lock=0;draw();clearInterval(iv);iv=setInterval(tick,1000)};
-const tick=()=>{tl--;const e=$('#tm');if(e)e.textContent='⏱️ '+tl+'s';if(tl<=0){clearInterval(iv);cur.lives--;cur.combo=0;sfx('ko');hud();const m=`Mots possibles : ${esc(poss())}`;if(cur.lives<=0)return over(g,cur.score,(wave-1)+' vague(s) repoussée(s)',()=>{cur.lives=1;deal()});app.innerHTML=`<div class="end"><div class="t">💥</div><h2>Le réseau est touché !</h2><p class="f">${m}</p><button type="button" class="b yl" data-sn="1">Vague suivante</button></div>`+foot()}};
+const tick=()=>{tl--;const e=$('#tm');if(e)e.textContent='⏱️ '+tl+'s';if(tl<=0){clearInterval(iv);cur.lives--;cur.combo=0;sfx('ko');hud();const m=`Mots possibles : ${esc(poss())}`;if(cur.lives<=0)return over(g,cur.score,(wave-1)+' vague(s) repoussée(s)',()=>{cur.lives=1;deal()});app.innerHTML=`<div class="end"><div class="t">💥</div><h2>Le réseau est touché !</h2><p class="f">${m}</p><button type="button" class="b yl" data-sn="1">Vague suivante</button></div>`+foot();applyCfg()}};
 cur.stop=()=>clearInterval(iv);cur.sn=deal;
 cur.tl=i=>{if(!sel.includes(i)){sel.push(i);draw()}};cur.sx=()=>{sel.pop();draw()};
 cur.sv=()=>{const w=sel.map(i=>rack[i]).join('');sel=[];if(w.length<3||!DW.includes(w)||found.some(f=>f[0]===w)){cur.combo=0;sfx('ko');draw('<div class="fbk r">Ce n’est pas un mot de défense valide (ou déjà posé).</div>');return}
 const pts=w.length*3+(w.length>=6?6:0);def+=pts;cur.score+=pts*(1+(cur.combo/3|0));cur.combo++;found.push([w,pts]);sfx('ok');
-if(def>=hp){clearInterval(iv);cur.score+=tl*2;sfx('win');hud();app.innerHTML=`<div class="end"><div class="t">🛡️</div><h2>Attaque repoussée !</h2><p>+${tl*2} points de rapidité</p><p class="f">Tu pouvais aussi poser : ${esc(poss()||'rien d’autre')}</p><button type="button" class="b yl" data-sn="1">Vague suivante</button></div>`+foot();return}draw()};
+if(def>=hp){clearInterval(iv);cur.score+=tl*2;sfx('win');hud();app.innerHTML=`<div class="end"><div class="t">🛡️</div><h2>Attaque repoussée !</h2><p>+${tl*2} points de rapidité</p><p class="f">Tu pouvais aussi poser : ${esc(poss()||'rien d’autre')}</p><button type="button" class="b yl" data-sn="1">Vague suivante</button></div>`+foot();applyCfg();return}draw()};
 deal()}
 
 const PT=[['PhishNet : audit de la boulangerie Dupain (fictive)',[['Avant de toucher à quoi que ce soit, que te faut-il ?',['Une autorisation écrite et un périmètre précis','Juste l’accord oral d’un employé','Rien : tu es expert'],0,'Sans autorisation écrite ni périmètre, une intrusion est illégale, même avec de bonnes intentions.'],['Ton scan trouve le serveur 10.0.5.9, absent de la liste signée. Que fais-tu ?',['Tu le scannes aussi, c’est plus complet','Tu n’y touches pas et tu le signales au client','Tu t’y connectes pour voir'],1,'Hors périmètre = hors autorisation. On signale, on ne touche pas.'],['Un serveur web garde le mot de passe admin par défaut. Comment le prouver ?',['En supprimant la base pour montrer l’impact','Par une capture ou un fichier témoin inoffensif, puis tu t’arrêtes','En copiant la liste des clients'],1,'Preuve minimale, aucun dégât, aucune donnée emportée.'],['Il est temps de rendre ton rapport. Quelle est la bonne pratique ?',['Un rapport confidentiel : gravité, preuves et correctifs','Le publier pour alerter tout le monde','Le garder pour revendre la faille'],0,'Le rapport reste confidentiel et propose des solutions concrètes.']]],
@@ -324,8 +345,8 @@ const PT=[['PhishNet : audit de la boulangerie Dupain (fictive)',[['Avant de tou
 ['Bug bounty : programme officiel de l’appli Lumo (fictive)',[['Avant de chercher des failles, tu…',['Lis les règles et le périmètre du programme','Testes d’abord, tu liras après','Cherches aussi sur d’autres sites'],0,'Les règles du programme définissent ce qui est permis.'],['Tu trouves une faille dans une barre de recherche. Que fais-tu ?',['Tu la postes sur Internet','Tu la signales avec des étapes de reproduction minimales','Tu la testes sur les comptes d’autres utilisateurs'],1,'On reproduit sur son propre compte, puis on rapporte.'],['L’équipe a corrigé. Quelle suite est éthique ?',['Divulguer après correction, avec leur accord','Exiger de l’argent sous menace','Vendre la faille'],0,'La divulgation coordonnée protège les utilisateurs.'],['Tu découvres un second défaut hors périmètre. Tu…',['L’exploites pour voir','Le signales poliment sans l’exploiter','L’ignores et le revends'],1,'On signale sans exploiter : l’éthique avant tout.']]]];
 function pentest(){const g=GM('pt');cur={g,lives:3,combo:0,score:0};const order=shuf(PT.map((_,i)=>i));let mi=0,si=0,note='';
 const M=()=>PT[order[mi%order.length]];
-const show=()=>{const m=M(),st=m[1][si];cur.lock=0;cur.st=st;cur.opts=shuf([0,1,2]);app.innerHTML=`<div id="hud"></div><div class="f">Mission ${mi+1} · étape ${si+1}/${m[1].length}</div><div class="term"><div>$ cyberquest --mission "${esc(m[0])}"</div><div>[autorisation] ${si||mi?'validée ✔':'à obtenir…'} ${esc(note)}</div><div>> ${esc(st[0])}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-o="${i}">${esc(st[1][i])}</button>`).join('')}<div id="fb"></div>`+foot();hud();note=''};
-cur.ans2=i=>{if(cur.lock)return;cur.lock=1;const ok=i===cur.st[2];if(ok){cur.score+=40*(1+(cur.combo/3|0));cur.combo++}else{cur.lives--;cur.combo=0}sfx(ok?'ok':'ko');hud();document.querySelectorAll('.b[data-o]').forEach(b=>b.disabled=true);$('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?'Bonne décision.':'Hors cadre éthique.'}</b> ${esc(cur.st[3])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-on="1">Suite</button>`};
+const show=()=>{const m=M(),st=m[1][si];cur.lock=0;cur.st=st;cur.opts=shuf([0,1,2]);app.innerHTML=`<div id="hud"></div><div class="f">Mission ${mi+1} · étape ${si+1}/${m[1].length}</div><div class="term"><div>$ cyberquest --mission "${esc(m[0])}"</div><div>[autorisation] ${si||mi?'validée ✔':'à obtenir…'} ${esc(note)}</div><div>> ${esc(st[0])}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-o="${i}">${esc(st[1][i])}</button>`).join('')}<div id="fb"></div>`+foot();applyCfg();hud();note=''};
+cur.ans2=i=>{if(cur.lock)return;cur.lock=1;const ok=i===cur.st[2];if(ok){cur.score+=40*(1+(cur.combo/3|0));cur.combo++}else{cur.lives--;cur.combo=0}sfx(ok?'ok':'ko');hud();document.querySelectorAll('.b[data-o]').forEach(b=>b.disabled=true);$('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?'Bonne décision.':'Hors cadre éthique.'}</b> ${esc(st[3])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-on="1">Suite</button>`};
 cur.nx2=()=>{if(cur.lives<=0)return over(g,cur.score,mi+' mission(s) menée(s) à bien',()=>{cur.lives=1;show()});si++;if(si>=M()[1].length){si=0;mi++;cur.score+=100;note='· mission précédente réussie +100';sfx('win')}show()};show()}
 
 const JUR=[
@@ -339,7 +360,7 @@ const JUR=[
 function legalGame(){const g=GM('ju');cur={g,lives:3,combo:0,score:0,ok:0};const q=shuf(JUR);let idx=0;
 const show=()=>{if(cur.lives<=0)return over(g,cur.score,cur.ok+' bonne(s) réponse(s) juridique(s)',()=>{cur.lives=1;show()});if(idx>=q.length)return fin(g,cur.score,cur.ok+'/'+q.length+' cas juridiques maîtrisés');
 const item=q[idx];cur.lock=0;cur.item=item;cur.opts=shuf([0,1,2]);
-app.innerHTML=`<div id="hud"></div><div class="f">Cas juridique ${idx+1}/${q.length}</div><div class="card pp"><div class="f">⚖️ Droit & éthique numérique</div><h3>${esc(item[0])}</h3></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-jo="${i}">${esc(item[1][i])}</button>`).join('')}<div id="fb"></div>`+foot();hud()};
+app.innerHTML=`<div id="hud"></div><div class="f">Cas juridique ${idx+1}/${q.length}</div><div class="card pp"><div class="f">⚖️ Droit & éthique numérique</div><h3>${esc(item[0])}</h3></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-jo="${i}">${esc(item[1][i])}</button>`).join('')}<div id="fb"></div>`+foot();applyCfg();hud()};
 cur.jans=i=>{if(cur.lock)return;cur.lock=1;const ok=i===cur.item[2];if(ok){cur.ok++;cur.combo++;cur.score+=35*(1+(cur.combo/3|0))}else{cur.lives--;cur.combo=0}sfx(ok?'ok':'ko');hud();document.querySelectorAll('.b[data-jo]').forEach(b=>b.disabled=true);
 $('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?'Cadre respecté !':'Attention au cadre légal.'}</b> ${esc(item[3])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-jn="1">Cas suivant</button>`};
 cur.jnx=()=>{idx++;show()};show()}
@@ -357,46 +378,94 @@ const TERM_Q=[
 function termGame(){const g=GM('tr');cur={g,lives:3,combo:0,score:0,ok:0};const q=shuf(TERM_Q);let idx=0;
 const show=()=>{if(cur.lives<=0)return over(g,cur.score,cur.ok+' commande(s) validée(s)',()=>{cur.lives=1;show()});if(idx>=q.length)return fin(g,cur.score,cur.ok+'/'+q.length+' commandes maîtrisées');
 const item=q[idx];cur.lock=0;cur.item=item;cur.opts=shuf([0,1,2]);
-app.innerHTML=`<div id="hud"></div><div class="f">Commande ${idx+1}/${q.length}</div><div class="term"><div>$ terminal-trainer --challenge ${idx+1}</div><div>[mode] observation & défense</div><div>> ${esc(item[0])}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left;font-family:ui-monospace,Menlo,monospace" data-to="${i}">${esc(item[1][i])}</button>`).join('')}<div id="fb"></div>`+foot();hud()};
+app.innerHTML=`<div id="hud"></div><div class="f">Commande ${idx+1}/${q.length}</div><div class="term"><div>$ terminal-trainer --challenge ${idx+1}</div><div>[mode] observation & défense</div><div>> ${esc(item[0])}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left;font-family:ui-monospace,Menlo,monospace" data-to="${i}">${esc(item[1][i])}</button>`).join('')}<div id="fb"></div>`+foot();applyCfg();hud()};
 cur.tans=i=>{if(cur.lock)return;cur.lock=1;const ok=i===cur.item[2];if(ok){cur.ok++;cur.combo++;cur.score+=35*(1+(cur.combo/3|0))}else{cur.lives--;cur.combo=0}sfx(ok?'ok':'ko');hud();document.querySelectorAll('.b[data-to]').forEach(b=>b.disabled=true);
 $('#fb').innerHTML=`<div class="fbk ${ok?'g':'r'}"><b>${ok?'Commande exacte !':'Mauvaise commande.'}</b> ${esc(item[3])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-tn="1">Commande suivante</button>`};
 cur.tnx=()=>{idx++;show()};show()}
 
 const VPN_STAGES=[
-{step:'Étape 1 / 4 · Identité',prompt:'Choisis une méthode d’authentification solide pour établir le tunnel VPN :',choices:[['Certificats / clés cryptographiques + MFA',1,'L’authentification forte empêche les usurpations sur le point d’entrée du tunnel.'],['Mot de passe partagé « vpn123 » écrit sur un post-it',0,'Un mot de passe trivial ou noté en clair expose l’accès au tunnel.'],['Aucun contrôle : tout le monde peut entrer',0,'Sans authentification, n’importe qui peut tenter d’ouvrir le tunnel.']]},
-{step:'Étape 2 / 4 · Chiffrement',prompt:'Quel protocole de chiffrement protège le trafic à l’intérieur du tunnel ?',choices:[['Chiffrement moderne (ex. AES-GCM / WireGuard / TLS)',1,'Un chiffrement robuste rend le trafic illisible en cas d’interception sur le réseau.'],['Chiffrement désactivé pour aller plus vite',0,'Sans chiffrement, les données échangées restent exposées.'],['Envoi en texte clair sans protection',0,'Le texte clair peut être lu ou modifié s’il est intercepté.']]},
-{step:'Étape 3 / 4 · Fuite DNS & Trafic',prompt:'Comment éviter que tes requêtes DNS fuient hors du tunnel VPN ?',choices:[['Activer la protection contre les fuites DNS et vérifier le routage',1,'Si le DNS passe hors du tunnel, un observateur voit quels sites tu consultes.'],['Laisser le fournisseur Wi-Fi public répondre aux requêtes DNS',0,'Le DNS du réseau local ou public peut révéler les domaines visités.'],['Désactiver le pare-feu pendant la connexion',0,'Couper le pare-feu réduit la protection de l’appareil en cas de souci de routage.']]},
-{step:'Étape 4 / 4 · Usage éthique',prompt:'Le VPN est actif. Quelle règle éthique et de sécurité respectes-tu ?',choices:[['Utiliser le VPN sur un réseau autorisé pour protéger ses données, sans contourner illégalement la loi',1,'Un VPN protège la confidentialité de tes échanges ; il ne justifie jamais d’actes illégaux.'],['S’en servir pour attaquer des systèmes tiers ou contourner des règles interdites',0,'Un outil réseau ne rend pas légales des actions interdites ou non autorisées.'],['Partager sa clé privée à des inconnus',0,'Une clé privée est personnelle : la partager compromet l’identité et le tunnel.']]}
+  {step:'Étape 1 / 4 · Identité',prompt:'Choisis une méthode d’authentification solide pour établir le tunnel VPN :',choices:[
+    ['Certificats / clés cryptographiques + MFA',1,'L’authentification forte empêche les usurpations sur le point d’entrée du tunnel.'],
+    ['Mot de passe partagé « vpn123 » écrit sur un post-it',0,'Un mot de passe trivial ou noté en clair expose l’accès au tunnel.'],
+    ['Aucun contrôle : tout le monde peut entrer',0,'Sans authentification, n’importe qui peut tenter d’ouvrir le tunnel.']
+  ]},
+  {step:'Étape 2 / 4 · Chiffrement',prompt:'Quel protocole de chiffrement protège le trafic à l’intérieur du tunnel ?',choices:[
+    ['Chiffrement moderne (ex. AES-GCM / WireGuard / TLS)',1,'Un chiffrement robuste rend le trafic illisible en cas d’interception sur le réseau.'],
+    ['Chiffrement désactivé pour aller plus vite',0,'Sans chiffrement, les données échangées restent exposées.'],
+    ['Envoi en texte clair sans protection',0,'Le texte clair peut être lu ou modifié s’il est intercepté.']
+  ]},
+  {step:'Étape 3 / 4 · Fuite DNS & Trafic',prompt:'Comment éviter que tes requêtes DNS fuient hors du tunnel VPN ?',choices:[
+    ['Activer la protection contre les fuites DNS et vérifier le routage',1,'Si le DNS passe hors du tunnel, un observateur voit quels sites tu consultes.'],
+    ['Laisser le fournisseur Wi-Fi public répondre aux requêtes DNS',0,'Le DNS du réseau local ou public peut révéler les domaines visités.'],
+    ['Désactiver le pare-feu pendant la connexion',0,'Couper le pare-feu réduit la protection de l’appareil en cas de souci de routage.']
+  ]},
+  {step:'Étape 4 / 4 · Usage éthique',prompt:'Le VPN est actif. Quelle règle éthique et de sécurité respectes-tu ?',choices:[
+    ['Utiliser le VPN sur un réseau autorisé pour protéger ses données, sans contourner illégalement la loi',1,'Un VPN protège la confidentialité de tes échanges ; il ne justifie jamais d’actes illégaux.'],
+    ['S’en servir pour attaquer des systèmes tiers ou contourner des règles interdites',0,'Un outil réseau ne rend pas légales des actions interdites ou non autorisées.'],
+    ['Partager sa clé privée à des inconnus',0,'Une clé privée est personnelle : la partager compromet l’identité et le tunnel.']
+  ]}
 ];
-function vpnGame(){const g=GM('vp');cur={g,lives:3,combo:0,score:0,built:[]};let stage=0,opts=[];
-const draw=fb=>{if(cur.lives<=0)return over(g,cur.score,cur.built.length+'/4 étapes VPN validées',()=>{cur.lives=1;opts=[];draw()});
-if(stage>=VPN_STAGES.length)return fin(g,cur.score,'Tunnel VPN sécurisé assemblé (4/4 étapes)');
-const st=VPN_STAGES[stage];if(!opts.length){cur.lock=0;opts=shuf([0,1,2]);cur.opts=opts}
-app.innerHTML=`<div id="hud"></div><div class="f">${esc(st.step)}</div><div class="card pp"><div class="f">🚇 Construction du tunnel sécurisé</div><h3>${esc(st.prompt)}</h3><div style="margin-top:8px">${cur.built.map(b=>`<span class="step-tag">✔ ${esc(b)}</span>`).join('')||'<span class="f">Aucun bloc assemblé pour l’instant</span>'}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-vo="${i}">${esc(st.choices[i][0])}</button>`).join('')}${fb||''}`+foot();hud()};
-cur.vans=i=>{if(cur.lock)return;cur.lock=1;const st=VPN_STAGES[stage],picked=st.choices[i]||st.choices[0],isRight=picked[1]===1;
-document.querySelectorAll('.b[data-vo]').forEach(b=>b.disabled=true);
-if(isRight){cur.combo++;cur.score+=50*(1+(cur.combo/3|0));cur.built.push(picked[0]);sfx('ok');draw(`<div class="fbk g"><b>Bloc validé !</b> ${esc(picked[2])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-vn="1">Étape suivante</button>`)}
-else{cur.lives--;cur.combo=0;sfx('ko');draw(`<div class="fbk r"><b>Configuration fragile !</b> ${esc(picked[2])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-vn="1">Réessayer l’étape</button>`)}
-};
-cur.vnx=()=>{if(cur.built.length>stage)stage++;opts=[];draw()};draw()}
+function vpnGame(){
+  const g=GM('vp');cur={g,lives:3,combo:0,score:0,built:[]};let stage=0,opts=[];
+  const draw=fb=>{
+    if(cur.lives<=0)return over(g,cur.score,cur.built.length+'/4 étapes VPN validées',()=>{cur.lives=1;opts=[];draw()});
+    if(stage>=VPN_STAGES.length)return fin(g,cur.score,'Tunnel VPN sécurisé assemblé (4/4 étapes)');
+    const st=VPN_STAGES[stage];if(!opts.length){cur.lock=0;opts=shuf([0,1,2]);cur.opts=opts}
+    app.innerHTML=`<div id="hud"></div><div class="f">${esc(st.step)}</div><div class="card pp"><div class="f">🚇 Construction du tunnel sécurisé</div><h3>${esc(st.prompt)}</h3><div style="margin-top:8px">${cur.built.map(b=>`<span class="step-tag">✔ ${esc(b)}</span>`).join('')||'<span class="f">Aucun bloc assemblé pour l’instant</span>'}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-vo="${i}">${esc(st.choices[i][0])}</button>`).join('')}${fb||''}`+foot();applyCfg();hud();
+  };
+  cur.vans=i=>{
+    if(cur.lock)return;cur.lock=1;
+    const st=VPN_STAGES[stage],picked=st.choices[i]||st.choices[0],isRight=picked[1]===1;
+    document.querySelectorAll('.b[data-vo]').forEach(b=>b.disabled=true);
+    if(isRight){cur.combo++;cur.score+=50*(1+(cur.combo/3|0));cur.built.push(picked[0]);sfx('ok');
+      draw(`<div class="fbk g"><b>Bloc validé !</b> ${esc(picked[2])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-vn="1">Étape suivante</button>`)}
+    else{cur.lives--;cur.combo=0;sfx('ko');
+      draw(`<div class="fbk r"><b>Configuration fragile !</b> ${esc(picked[2])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-vn="1">Réessayer l’étape</button>`)}
+  };
+  cur.vnx=()=>{if(cur.built.length>stage)stage++;opts=[];draw()};draw();
+}
 
 const NET_STAGES=[
-{step:'Étape 1 / 4 · Support & Lien',prompt:'Tu branches un poste sur un réseau local ou Wi-Fi. Que vérifies-tu d’abord ?',choices:[['Un câble intact ou un Wi-Fi chiffré (WPA2/WPA3) avec le bon SSID',1,'Une liaison physique ou sans fil saine et chiffrée est la base de la connexion.'],['N’importe quel point d’accès ouvert nommé « FreeWiFi »',0,'Un réseau ouvert sans vérification peut être piégé ou peu fiable.'],['Débrancher le pare-feu local',0,'Désactiver le pare-feu n’est pas nécessaire pour établir une connexion saine.']]},
-{step:'Étape 2 / 4 · Adressage IP',prompt:'Le poste a besoin d’une configuration IP cohérente. Quel choix est correct ?',choices:[['Adresse IP dans le bon sous-réseau, masque adapté et passerelle valide',1,'Une IP cohérente avec le sous-réseau et la passerelle permet de joindre le réseau et l’extérieur.'],['Utiliser exactement la même adresse IP statique qu’un autre serveur actif',0,'Un conflit d’adresse IP perturbe la communication réseau des deux postes.'],['Mettre un masque 0.0.0.0 au hasard',0,'Un masque incohérent empêche un routage propre sur le sous-réseau.']]},
-{step:'Étape 3 / 4 · Résolution DNS',prompt:'L’adresse IP répond au ping, mais les noms de domaine ne s’ouvrent pas. Quelle est la piste ?',choices:[['Vérifier le serveur DNS configuré et la résolution de noms',1,'Quand l’IP répond mais pas les noms de sites, le problème vient souvent du DNS.'],['Supprimer le fichier hosts sans comprendre',0,'Modifier ou supprimer des fichiers système sans diagnostic peut casser des résolutions locales.'],['Changer l’heure de l’écran',0,'L’heure de l’écran n’a pas de lien avec la résolution des noms de domaine.']]},
-{step:'Étape 4 / 4 · Contrôle & Sécurité',prompt:'La connexion est établie. Quelle bonne pratique clôture la mise en service ?',choices:[['Vérifier les ports exposés, activer les mises à jour et limiter les accès au nécessaire',1,'Une connexion réseau éthique et fiable reste sobre, chiffrée et contrôlée.'],['Ouvrir tous les ports en entrée pour faciliter les tests',0,'Ouvrir tous les ports expose inutilement la machine sur le réseau.'],['Laisser un compte invité sans mot de passe',0,'Un compte sans mot de passe facilite les accès non autorisés.']]}
+  {step:'Étape 1 / 4 · Support & Lien',prompt:'Tu branches un poste sur un réseau local ou Wi-Fi. Que vérifies-tu d’abord ?',choices:[
+    ['Un câble intact ou un Wi-Fi chiffré (WPA2/WPA3) avec le bon SSID',1,'Une liaison physique ou sans fil saine et chiffrée est la base de la connexion.'],
+    ['N’importe quel point d’accès ouvert nommé « FreeWiFi »',0,'Un réseau ouvert sans vérification peut être piégé ou peu fiable.'],
+    ['Débrancher le pare-feu local',0,'Désactiver le pare-feu n’est pas nécessaire pour établir une connexion saine.']
+  ]},
+  {step:'Étape 2 / 4 · Adressage IP',prompt:'Le poste a besoin d’une configuration IP cohérente. Quel choix est correct ?',choices:[
+    ['Adresse IP dans le bon sous-réseau, masque adapté et passerelle valide',1,'Une IP cohérente avec le sous-réseau et la passerelle permet de joindre le réseau et l’extérieur.'],
+    ['Utiliser exactement la même adresse IP statique qu’un autre serveur actif',0,'Un conflit d’adresse IP perturbe la communication réseau des deux postes.'],
+    ['Mettre un masque 0.0.0.0 au hasard',0,'Un masque incohérent empêche un routage propre sur le sous-réseau.']
+  ]},
+  {step:'Étape 3 / 4 · Résolution DNS',prompt:'L’adresse IP répond au ping, mais les noms de domaine ne s’ouvrent pas. Quelle est la piste ?',choices:[
+    ['Vérifier le serveur DNS configuré et la résolution de noms',1,'Quand l’IP répond mais pas les noms de sites, le problème vient souvent du DNS.'],
+    ['Supprimer le fichier hosts sans comprendre',0,'Modifier ou supprimer des fichiers système sans diagnostic peut casser des résolutions locales.'],
+    ['Changer l’heure de l’écran',0,'L’heure de l’écran n’a pas de lien avec la résolution des noms de domaine.']
+  ]},
+  {step:'Étape 4 / 4 · Contrôle & Sécurité',prompt:'La connexion est établie. Quelle bonne pratique clôture la mise en service ?',choices:[
+    ['Vérifier les ports exposés, activer les mises à jour et limiter les accès au nécessaire',1,'Une connexion réseau éthique et fiable reste sobre, chiffrée et contrôlée.'],
+    ['Ouvrir tous les ports en entrée pour faciliter les tests',0,'Ouvrir tous les ports expose inutilement la machine sur le réseau.'],
+    ['Laisser un compte invité sans mot de passe',0,'Un compte sans mot de passe facilite les accès non autorisés.']
+  ]}
 ];
-function netGame(){const g=GM('cx');cur={g,lives:3,combo:0,score:0,ready:[]};let stage=0,opts=[];
-const draw=fb=>{if(cur.lives<=0)return over(g,cur.score,cur.ready.length+'/4 étapes réseau validées',()=>{cur.lives=1;opts=[];draw()});
-if(stage>=NET_STAGES.length)return fin(g,cur.score,'Connexion réseau établie et sécurisée (4/4 étapes)');
-const st=NET_STAGES[stage];if(!opts.length){cur.lock=0;opts=shuf([0,1,2]);cur.opts=opts}
-app.innerHTML=`<div id="hud"></div><div class="f">${esc(st.step)}</div><div class="card pp"><div class="f">🔌 Établissement de la connexion réseau</div><h3>${esc(st.prompt)}</h3><div style="margin-top:8px">${cur.ready.map(b=>`<span class="step-tag">✔ ${esc(b)}</span>`).join('')||'<span class="f">Aucune étape validée pour l’instant</span>'}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-co="${i}">${esc(st.choices[i][0])}</button>`).join('')}${fb||''}`+foot();hud()};
-cur.cans=i=>{if(cur.lock)return;cur.lock=1;const st=NET_STAGES[stage],picked=st.choices[i]||st.choices[0],isRight=picked[1]===1;
-document.querySelectorAll('.b[data-co]').forEach(b=>b.disabled=true);
-if(isRight){cur.combo++;cur.score+=50*(1+(cur.combo/3|0));cur.ready.push(picked[0]);sfx('ok');draw(`<div class="fbk g"><b>Étape validée !</b> ${esc(picked[2])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-cn="1">Étape suivante</button>`)}
-else{cur.lives--;cur.combo=0;sfx('ko');draw(`<div class="fbk r"><b>Connexion instable !</b> ${esc(picked[2])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-cn="1">Réessayer l’étape</button>`)}
-};
-cur.cnx=()=>{if(cur.ready.length>stage)stage++;opts=[];draw()};draw()}
+function netGame(){
+  const g=GM('cx');cur={g,lives:3,combo:0,score:0,ready:[]};let stage=0,opts=[];
+  const draw=fb=>{
+    if(cur.lives<=0)return over(g,cur.score,cur.ready.length+'/4 étapes réseau validées',()=>{cur.lives=1;opts=[];draw()});
+    if(stage>=NET_STAGES.length)return fin(g,cur.score,'Connexion réseau établie et sécurisée (4/4 étapes)');
+    const st=NET_STAGES[stage];if(!opts.length){cur.lock=0;opts=shuf([0,1,2]);cur.opts=opts}
+    app.innerHTML=`<div id="hud"></div><div class="f">${esc(st.step)}</div><div class="card pp"><div class="f">🔌 Établissement de la connexion réseau</div><h3>${esc(st.prompt)}</h3><div style="margin-top:8px">${cur.ready.map(b=>`<span class="step-tag">✔ ${esc(b)}</span>`).join('')||'<span class="f">Aucune étape validée pour l’instant</span>'}</div></div>${cur.opts.map(i=>`<button type="button" class="b" style="width:100%;margin-top:10px;text-align:left" data-co="${i}">${esc(st.choices[i][0])}</button>`).join('')}${fb||''}`+foot();applyCfg();hud();
+  };
+  cur.cans=i=>{
+    if(cur.lock)return;cur.lock=1;
+    const st=NET_STAGES[stage],picked=st.choices[i]||st.choices[0],isRight=picked[1]===1;
+    document.querySelectorAll('.b[data-co]').forEach(b=>b.disabled=true);
+    if(isRight){cur.combo++;cur.score+=50*(1+(cur.combo/3|0));cur.ready.push(picked[0]);sfx('ok');
+      draw(`<div class="fbk g"><b>Étape validée !</b> ${esc(picked[2])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-cn="1">Étape suivante</button>`)}
+    else{cur.lives--;cur.combo=0;sfx('ko');
+      draw(`<div class="fbk r"><b>Connexion instable !</b> ${esc(picked[2])}</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-cn="1">Réessayer l’étape</button>`)}
+  };
+  cur.cnx=()=>{if(cur.ready.length>stage)stage++;opts=[];draw()};draw();
+}
 
 const CW=[['PHISHING','Arnaque par faux e-mail'],['PAREFEU','Il filtre les ports du réseau'],['RANCONGICIEL','Il chiffre tes fichiers contre de l’argent'],['MOTDEPASSE','Il doit être long et unique'],['CHIFFREMENT','Rendre un message illisible sans la clé'],['MALWARE','Logiciel malveillant'],['SAUVEGARDE','Copie de secours de tes fichiers'],['ANTIVIRUS','Il détecte les logiciels malveillants'],['PIRATE','Il attaque sans permission'],['CERTIFICAT','Il prouve l’identité d’un site HTTPS'],['SERVEUR','Ordinateur qui répond aux demandes'],['VULNERABILITE','Faille dans un système'],['AUTHENTIFICATION','Prouver qui tu es'],['TROJAN','Il se cache dans un programme d’apparence normale'],['VIRUS','Il se copie de fichier en fichier'],['CLE','Elle seule ouvre un chiffrement'],['PORTE','Un service écoute sur chacune'],['CESAR','Empereur et chiffre par décalage']];
 const sh=(t,k)=>t.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+26)%26+65));
@@ -404,7 +473,7 @@ const wd=(v,w)=>{const r=[...v].map(()=>'x'),p=[...w];[...v].forEach((c,i)=>{if(
 function cipherGame(){const g=GM('ci');cur={g,lives:3,combo:0,score:0,ok:0};const q=shuf(CW);let n=0,k,w,cl,tr;
 const nextW=()=>{if(cur.lives<=0)return over(g,cur.score,cur.ok+' mot(s) trouvé(s)',()=>{cur.lives=1;nextW()});[w,cl]=q[n++%q.length];k=1+R(25);tr=[];cur.lock=0;draw()};
 const row=v=>`<div class="wc">${[...v].map((c,i)=>`<span class="${wd(v,w)[i]}">${c}</span>`).join('')}</div>`;
-const draw=m=>{app.innerHTML=`<div id="hud"></div><div class="f" style="text-align:center">Mot n°${n} · ${w.length} lettres · essai ${tr.length+1}/5</div><div class="card"><div class="f">Indice : ${esc(cl)}</div><div class="f" style="margin-top:10px">Message chiffré</div><div class="wc">${[...sh(w,k)].map(c=>`<span>${c}</span>`).join('')}</div>${tr.map(row).join('')}${tr.length>=2?`<div class="f">💡 Il commence par ${w[0]}</div>`:''}${tr.length>=3?`<div class="f">💡 Chaque lettre est décalée de ${k} rang(s) dans l’alphabet</div>`:''}</div>${m||`<input class="inp" id="gi" maxlength="${w.length}" placeholder="Ton mot décodé" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:.2em"><button type="button" class="b ok" style="width:100%;margin-top:6px" data-gs="1">🔓 Tenter</button><div class="f" style="margin-top:8px">🟩 bien placée · 🟨 mal placée · ⬜ absente</div>`}`+foot();hud();const i=$('#gi');if(i&&i.focus)i.focus()};
+const draw=m=>{app.innerHTML=`<div id="hud"></div><div class="f" style="text-align:center">Mot n°${n} · ${w.length} lettres · essai ${tr.length+1}/5</div><div class="card"><div class="f">Indice : ${esc(cl)}</div><div class="f" style="margin-top:10px">Message chiffré</div><div class="wc">${[...sh(w,k)].map(c=>`<span>${c}</span>`).join('')}</div>${tr.map(row).join('')}${tr.length>=2?`<div class="f">💡 Il commence par ${w[0]}</div>`:''}${tr.length>=3?`<div class="f">💡 Chaque lettre est décalée de ${k} rang(s) dans l’alphabet</div>`:''}</div>${m||`<input class="inp" id="gi" maxlength="${w.length}" placeholder="Ton mot décodé" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:.2em"><button type="button" class="b ok" style="width:100%;margin-top:6px" data-gs="1">🔓 Tenter</button><div class="f" style="margin-top:8px">🟩 bien placée · 🟨 mal placée · ⬜ absente</div>`}`+foot();applyCfg();hud();const i=$('#gi');if(i&&i.focus)i.focus()};
 cur.gs=()=>{if(cur.lock)return;const v=($('#gi').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(v.length!==w.length){toast('Il faut '+w.length+' lettres');return}tr.push(v);
 if(v===w){cur.lock=1;cur.score+=(6-tr.length)*60+w.length*5;cur.combo++;cur.ok++;sfx('win');hud();draw(`<div class="fbk g"><b>Déchiffré !</b> Le décalage était ${k}. Un chiffre de César n’a que 25 clés : on les teste toutes en quelques secondes.</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-gn="1">Mot suivant</button>`)}
 else if(tr.length>=5){cur.lock=1;cur.lives--;cur.combo=0;sfx('ko');hud();draw(`<div class="fbk r"><b>Raté !</b> Le mot était ${w}.</div><button type="button" class="b yl" style="width:100%;margin-top:12px" data-gn="1">Mot suivant</button>`)}
@@ -414,14 +483,14 @@ cur.gn=nextW;nextW()}
 function codeGame(){cur={};let n=4,sec,tries,g,score=0,won=0;const G0=GM('co');
 const newc=()=>{sec=[...Array(n)].map(()=>R(10));tries=[];g=''};
 const ev=(s,c)=>{let gr=0,ye=0;const a=[],b=[];s.forEach((x,i)=>{if(x===c[i])gr++;else{a.push(x);b.push(c[i])}});a.forEach(x=>{const j=b.indexOf(x);if(j>-1){ye++;b.splice(j,1)}});return[gr,ye]};
-const draw=msg=>{Object.assign(cur,{g:G0,score});app.innerHTML=`<div class="hud"><span>Coffre ${won+1} · ${n} chiffres</span><span>Essais : ${tries.length}/8</span><span>⭐ ${score}</span></div><div class="card">${tries.map(t=>`<div class="dots"><b style="width:90px;font-size:22px;letter-spacing:.15em">${t[0].join('')}</b>${'<span class="dot g"></span>'.repeat(t[1][0])}${'<span class="dot y"></span>'.repeat(t[1][1])}</div>`).join('')||'<div class="f">🟢 bon chiffre, bonne place · 🟡 bon chiffre, mauvaise place</div>'}<div class="big">${g.padEnd(n,'•')}</div></div><div class="pad">${[...Array(10).keys()].map(d=>`<button type="button" data-d="${d}">${d}</button>`).join('')}</div><div class="two"><button type="button" class="b no" data-d="x">⌫ Effacer</button><button type="button" class="b ok" data-d="ok">Valider</button></div>${msg||''}`+foot()};
+const draw=msg=>{Object.assign(cur,{g:G0,score});app.innerHTML=`<div class="hud"><span>Coffre ${won+1} · ${n} chiffres</span><span>Essais : ${tries.length}/8</span><span>⭐ ${score}</span></div><div class="card">${tries.map(t=>`<div class="dots"><b style="width:90px;font-size:22px;letter-spacing:.15em">${t[0].join('')}</b>${'<span class="dot g"></span>'.repeat(t[1][0])}${'<span class="dot y"></span>'.repeat(t[1][1])}</div>`).join('')||'<div class="f">🟢 bon chiffre, bonne place · 🟡 bon chiffre, mauvaise place</div>'}<div class="big">${g.padEnd(n,'•')}</div></div><div class="pad">${[...Array(10).keys()].map(d=>`<button type="button" data-d="${d}">${d}</button>`).join('')}</div><div class="two"><button type="button" class="b no" data-d="x">⌫ Effacer</button><button type="button" class="b ok" data-d="ok">Valider</button></div>${msg||''}`+foot();applyCfg()};
 cur.key=k=>{if(k==='x')g=g.slice(0,-1);else if(k==='ok'){if(g.length<n)return;const c=[...g].map(Number),r=ev(sec,c);tries.push([c,r]);sfx(r[0]===n?'win':'ok');
 if(r[0]===n){score+=(9-tries.length)*40*(n-3);won++;cur.nx=()=>{n++;newc();draw()};g='';draw(`<div class="fbk g"><b>Ouvert !</b> Un ordinateur testerait les ${(10**n).toLocaleString('fr')} codes en une fraction de seconde : la longueur compte. Les coffres s’agrandissent à l’infini.</div><button type="button" class="b yl" style="width:100%;margin-top:12px" id="cnx">Coffre suivant</button>`);return}
 if(tries.length>=8){draw(`<div class="fbk r"><b>Raté !</b> Le code était ${sec.join('')}.</div><button type="button" class="b yl" style="width:100%;margin-top:12px" id="cnx">Terminer</button>`);cur.nx=()=>fin(G0,score,won+' coffre(s) ouvert(s)');return}g=''}else if(g.length<n)g+=k;draw()};
 newc();draw()}
 
 const LS=[['Échecs de connexion root x40 depuis 185.220.14.7',1,'Beaucoup d’échecs rapprochés depuis une IP : force brute.'],['Connexion admin à 03:12 depuis un pays inhabituel',1,'Heure et lieu anormaux : compte probablement volé.'],['Transfert sortant de 4,2 Go vers un serveur inconnu',1,'Gros envoi inattendu : possible vol de données.'],['Antivirus désactivé par un compte utilisateur',1,'Les attaquants coupent d’abord les défenses.'],['Nouveau compte administrateur créé à 02:47',1,'Une porte dérobée pour revenir plus tard.'],['Scan de ports détecté depuis 91.240.118.5',1,'Il cherche les portes ouvertes avant d’attaquer.'],['500 connexions SSH échouées en une minute',1,'Cadence impossible pour un humain : attaque automatisée.'],['Fichier .exe lancé depuis Téléchargements à 03:30',1,'Exécution inhabituelle en pleine nuit : malware possible.'],['Alice connectée à 09:02 depuis le bureau',0,'Normal : heure et lieu habituels.'],['Mise à jour système installée avec succès',0,'Routine saine.'],['Sauvegarde nocturne terminée en 12 min',0,'Normal, et c’est une bonne nouvelle.'],['Bob a oublié son mot de passe puis s’est reconnecté',0,'Une erreur humaine suivie d’un succès : sans danger.'],['Impression de 3 pages depuis la comptabilité',0,'Activité banale.'],['Certificat HTTPS renouvelé automatiquement',0,'Bonne pratique, rien à signaler.'],['Redémarrage planifié du serveur à 04:00',0,'Prévu à l’avance : maintenance classique.'],['Nouvel employé ajouté par la DSI avec ticket #4521',0,'Création tracée et justifiée.']];
-function logGame(){cur={};let r=0,score=0,sel=new Set(),lines,done=0;const G0=GM('lg'),draw=()=>{Object.assign(cur,{g:G0,score});app.innerHTML=`<div class="hud"><span>Enquête ${r+1}</span><span>⭐ ${score}</span></div><div class="f" style="font-weight:600;margin-bottom:6px">3 lignes sont suspectes. Touche-les, puis valide.</div>${lines.map((l,i)=>`<button type="button" class="log ${done?(l[1]?'good':sel.has(i)?'bad':''):sel.has(i)?'sel':''}" data-l="${i}">${esc(l[0])}</button>${done&&l[1]?`<div class="f" style="margin:-2px 0 6px 6px">💡 ${esc(l[2])}</div>`:''}`).join('')}<button type="button" class="b ${done?'yl':'ok'}" style="width:100%;margin-top:10px" data-lv="1">${done?'Enquête suivante':'Valider'}</button>`+foot()},
+function logGame(){cur={};let r=0,score=0,sel=new Set(),lines,done=0;const G0=GM('lg'),draw=()=>{Object.assign(cur,{g:G0,score});app.innerHTML=`<div class="hud"><span>Enquête ${r+1}</span><span>⭐ ${score}</span></div><div class="f" style="font-weight:600;margin-bottom:6px">3 lignes sont suspectes. Touche-les, puis valide.</div>${lines.map((l,i)=>`<button type="button" class="log ${done?(l[1]?'good':sel.has(i)?'bad':''):sel.has(i)?'sel':''}" data-l="${i}">${esc(l[0])}</button>${done&&l[1]?`<div class="f" style="margin:-2px 0 6px 6px">💡 ${esc(l[2])}</div>`:''}`).join('')}<button type="button" class="b ${done?'yl':'ok'}" style="width:100%;margin-top:10px" data-lv="1">${done?'Enquête suivante':'Valider'}</button>`+foot();applyCfg()},
 setup=()=>{lines=shuf([...shuf(LS.filter(x=>x[1])).slice(0,3),...shuf(LS.filter(x=>!x[1])).slice(0,Math.min(8,5+r))]);sel=new Set();done=0;draw()};
 cur.lt=i=>{if(!done){sel.has(i)?sel.delete(i):sel.add(i);draw()}};
 cur.lv=()=>{if(!done){let g=0,b=0;lines.forEach((l,i)=>{if(sel.has(i))l[1]?g++:b++});score+=Math.max(0,g*60-b*30);done=1;cur.bad=(g<3||b>1);sfx(g===3&&!b?'win':g?'ok':'ko');draw()}else{if(cur.bad)return fin(G0,score,r+' enquête(s) réussie(s)');r++;setup()}};setup()}
@@ -459,6 +528,7 @@ function shopView(){
     <h3>🐾 Compagnons</h3>
     ${PETS.map(p=>renderCard(p,'cp',S.pet)).join('')}
     ${foot()}`;
+  applyCfg();
 }
 
 /* ---------- ÉCRANS : ACCUEIL, BOUTIQUE, TROPHÉES, CLASSEMENT, ADMIN ---------- */
@@ -484,9 +554,10 @@ async function lbView(k){
   (rows.map((p,i)=>{const pk=pKey(p,i),isSel=focused&&pKey(focused,rows.indexOf(focused))===pk;const pav=(AVATARS.find(x=>x.id===p.avatar)||AVATARS[0]).e;return`<div class="lb ${ME&&p.p===ME.p?'me':''}" style="${isSel?'box-shadow:0 4px 0 var(--ln)':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span><b>${pav} ${esc(p.p||'?')}</b><span class="f">Niv. ${Math.floor((p.xp||0)/150)+1} · ${(p.history||[]).length} partie(s)</span><span class="pill">${sc(p)}${k==='xp'?' XP':' pts'}</span><button type="button" class="mini ${isSel?'on':''}" data-hist="${esc(pk)}">📜 Historique</button></div>`}).join('')||'<p class="f">Personne pour l’instant. Sois le premier !</p>')+
   (focused?`<div class="hist-box"><h3>📜 Historique de ${esc(focused.p||'Joueur')}</h3><div class="f">Total : ${focused.xp||0} XP · ${focused.games||0} partie(s) · ${focused.coins||0} pièces</div>${renderHistoryList(focused.history)}</div>`:'')+
   foot();
+  applyCfg();
 }
 
-async function go(t){cur.stop&&cur.stop();clearTimeout(cur.tm);cur={};hdr();if(!ME)return loginView();if(t==='h')app.innerHTML=home();else if(t==='s')shopView();else if(t==='t')app.innerHTML=trophies();else await lbView('xp')}
+async function go(t){cur.stop&&cur.stop();clearTimeout(cur.tm);cur={};hdr();if(!ME)return loginView();if(t==='h'){app.innerHTML=home();applyCfg()}else if(t==='s')shopView();else if(t==='t'){app.innerHTML=trophies();applyCfg()}else await lbView('xp')}
 
 const tbl=(h,r)=>`<table class="adm"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
 
@@ -499,6 +570,7 @@ async function admin(){
 
 async function adminView(t){
   app.innerHTML=`<h2>🛠️ Administration</h2><nav class="tabs">${[['r','Réglages'],['c','Connexions'],['h','Historique'],['p','Joueurs']].map(x=>`<button type="button" data-at="${x[0]}" class="${x[0]===t?'on':''}">${x[1]}</button>`).join('')}</nav><div id="ad">Chargement…</div><div class="two"><button type="button" class="b yl" data-t="h">⬅ Retour au jeu</button></div>`+foot();
+  applyCfg();
   let h='';
   if(t==='c'){const L=await logs();h=`<p class="f">Dernières connexions (${L.length})</p>`+tbl(['Joueur','Quand','Niveau'],L.map(r=>[r.p,fmt(r.t),r.l]))}
   else if(t==='h'){
@@ -514,22 +586,16 @@ async function adminView(t){
   }
   else{
     h=`<div class="card" style="margin-top:0">
-      <p class="f" style="margin-top:0">Personnalise le logo <b>chz</b> et la musique. Les changements sont enregistrés localement et partagés si la base est connectée.</p>
-      <label class="f">Lien ou chemin du logo (image)</label>
+      <p class="f" style="margin-top:0">Ambiance active : <b>${esc(CFG.music||MUSIC_SRC)}</b></p>
+      <label class="f">Lien ou chemin du logo chz</label>
       <div class="row">
-        <input class="inp" id="logoUrl" placeholder="Ex: logo-chz.png ou https://..." value="${esc(CFG.logo||LOGO_SRC||'')}">
+        <input class="inp" id="logoUrl" placeholder="Logo_graffiti_néon_CHZ-removebg-preview.png" value="${esc(CFG.logo||LOGO_SRC||'')}">
         <button type="button" class="b" data-savecfg="logo">Appliquer</button>
       </div>
       <label class="b yl" style="display:block;text-align:center;margin:8px 0">🖼️ Importer une photo de logo<input type="file" accept="image/*" data-up="logo" hidden></label>
-      <label class="f" style="display:block;margin-top:12px">Lien ou chemin de la musique (mp3, wav, ogg...)</label>
-      <div class="row">
-        <input class="inp" id="musicUrl" placeholder="Ex: musique.mp3 ou https://..." value="${esc(CFG.music||MUSIC_SRC||'')}">
-        <button type="button" class="b" data-savecfg="music">Appliquer</button>
-      </div>
-      <label class="b yl" style="display:block;text-align:center;margin:8px 0">🎵 Importer un fichier musical<input type="file" accept="audio/*,video/mp4,video/webm" data-up="music" hidden></label>
       <div class="two">
-        <button type="button" class="b no" data-clr="logo">Retirer le logo</button>
-        <button type="button" class="b no" data-clr="music">Retirer la musique</button>
+        <button type="button" class="b ok" data-testaudio="1">▶ Tester la flotte</button>
+        <button type="button" class="b yl" data-resetcfg="1">Réinitialiser</button>
       </div>
     </div>`;
   }
@@ -547,21 +613,28 @@ async function setCfg(o){
 /* ---------- ÉVÉNEMENTS ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  music();
-  if(t.classList.contains('fall')&&cur.tap)return cur.tap(t);
+  if(t.classList.contains('fall')&&cur.tap){music(true);return cur.tap(t)}
   const d=t.dataset;
+  if(!d.m)music(true);
   if(d.t){cur.stop&&cur.stop();clearTimeout(cur.tm);go('h')}
   else if(d.tab)go(d.tab)
-  else if(d.m){D.mute=D.mute?0:1;saveD();if(D.mute){mus.pause();clearInterval(mt);mt=null}else music();hdr()}
+  else if(d.m){
+    D.mute=D.mute?0:1;saveD();
+    music(!D.mute);
+    hdr();toast(D.mute?'Son coupé 🔇':'Ambiance flotte activée 🎵');
+  }
   else if(d.thm){D.theme=dark()?'light':'dark';saveD();applyTheme();hdr()}
   else if(d.copy){const c=ME.c;try{navigator.clipboard.writeText(ME.p+' '+c).then(()=>toast('Copié : '+ME.p+' + code '+c),()=>toast('Ton code : '+c))}catch(x){toast('Ton code : '+c)}}
   else if(d.login)login();else if(d.rc)$('#cd').value=rc();else if(d.adm)admin();else if(d.at)adminView(d.at);
   else if(d.savecfg){
-    const val=d.savecfg==='logo'?($('#logoUrl')?.value||''):($('#musicUrl')?.value||'');
-    setCfg({[d.savecfg]:val.trim()});
+    const val=$('#logoUrl')?.value||'';
+    setCfg({logo:val.trim()}).then(()=>{if($('#ad'))adminView('r')});
   }
-  else if(d.clr){
-    setCfg({[d.clr]:''}).then(()=>{if($('#ad'))adminView('r')});
+  else if(d.testaudio){D.mute=0;saveD();hdr();music(true);toast('Ambiance flotte lancée')}
+  else if(d.resetcfg){
+    CFG={logo:LOGO_SRC,music:MUSIC_SRC};lset('cqc',CFG);applyCfg();
+    if(!D.mute)music(true);toast('Réglages réinitialisés');
+    if($('#ad'))adminView('r');
   }
   else if(d.buy){
     const [kind,id]=d.buy.split(':');
@@ -572,12 +645,12 @@ document.addEventListener('click',e=>{
     if(!Array.isArray(S.owned))S.owned=['av-default','cp-none'];
     if(!S.owned.includes(id))S.owned.push(id);
     if(kind==='av')S.avatar=id;else S.pet=id;
-    persist();hdr();sfx('ok');toast('Acheté et équipé : '+item.n);shopView();
+    persist();hdr();toast('Acheté et équipé : '+item.n);shopView();
   }
   else if(d.eq){
     const [kind,id]=d.eq.split(':');
     if(kind==='av')S.avatar=id;else S.pet=id;
-    persist();hdr();sfx('ok');toast('Équipement mis à jour');shopView();
+    persist();hdr();toast('Équipement mis à jour');shopView();
   }
   else if(d.lbg)lbView(d.lbg)
   else if(d.hist){selectedPlayerId=d.hist;lbView($('.chips button.on')?.dataset.lbg||'xp')}
@@ -610,8 +683,11 @@ document.addEventListener('change',async e=>{
   reader.readAsDataURL(f);
 });
 
-document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='gi'&&cur.gs)cur.gs();else if((e.target.id==='ps'||e.target.id==='cd'))login();return}if(cur.ans&&!cur.lock&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))cur.ans(e.key==='ArrowRight'?1:0)});
-applyTheme();loginView();
+document.addEventListener('keydown',e=>{
+  if(!D.mute)music(true);
+  if(e.key==='Enter'){if(e.target.id==='gi'&&cur.gs)cur.gs();else if((e.target.id==='ps'||e.target.id==='cd'))login();return}
+  if(cur.ans&&!cur.lock&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))cur.ans(e.key==='ArrowRight'?1:0)
+});
+applyTheme();loginView();if(!D.mute)music(true);
 </script></body></html>
-
-```
+ 
