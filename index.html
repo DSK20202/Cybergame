@@ -84,26 +84,56 @@ table.adm{width:100%;border-collapse:collapse;font-size:13px}.adm td,.adm th{pad
 <canvas id="bg"></canvas>
 <div class="w"><div id="top"></div><main id="app"></main></div><div id="toast" role="status"></div>
 <script>
+
+
 /* ============ RÉGLAGES À MODIFIER ============ */
-/* MUSIQUE : colle entre les guillemets le chemin ou le lien de ta chanson (ex : 'ma-chanson.mp3'). */
-const MUSIC_SRC='';
-/* LOGO : colle entre les guillemets le chemin ou le lien de ta photo (ex : 'logo-chz.png'). */
-const LOGO_SRC='';
-/* CODE ADMIN : modifié sur DSK001. */
+const MUSIC_SRC='Daft%20Punk%20-%20Veridis%20Quo%20%28Official%20Audio%29%20[TCd6PfxOy0Y].mp3';
+const LOGO_SRC='Logo_graffiti_néon_CHZ-removebg-preview.png';
 const ADMIN_CODE='DSK001';
 /* ============================================= */
-const $=s=>document.querySelector(s),app=$('#app'),shuf=a=>[...a].sort(()=>Math.random()-.5),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
-const esc=s=>String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
-const hs=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return(h>>>0).toString(36)};
-const def0=()=>({xp:0,coins:80,best:{},streak:0,day:'',seen:{},tro:[],games:0,logins:0,history:[],owned:['av-default','cp-none'],avatar:'av-default',pet:'cp-none'});
-let S=def0(),D={theme:'',mute:0,p:'',c:''},ME=null,cur={},dbl=0,DB=null,USER=null,CFG={},selectedPlayerId=null;
-try{Object.assign(D,JSON.parse(localStorage.getItem('cqd')||'{}'))}catch(e){}
-try{const savedCfg=JSON.parse(localStorage.getItem('cqc')||'null');if(savedCfg&&typeof savedCfg==='object')CFG=savedCfg}catch(e){}
-const saveD=()=>{try{localStorage.setItem('cqd',JSON.stringify(D))}catch(e){}},td=new Date().toISOString().slice(0,10);
-const lvl=()=>Math.floor(S.xp/150)+1,dark=()=>D.theme?D.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-const applyTheme=()=>D.theme?document.documentElement.setAttribute('data-theme',D.theme):document.documentElement.removeAttribute('data-theme');
-const toast=m=>{const e=$('#toast');if(!e)return;e.textContent=m;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2600)};
 
+/* ---------- MUSIQUE & EFFETS ---------- */
+const mus=new Audio();mus.loop=true;mus.volume=.55;let AC_,mt,ms=0;
+const AC=()=>AC_||(AC_=new(window.AudioContext||window.webkitAudioContext)());
+function tone(f,t,d,ty,v){try{const a=AC(),o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const MEL=[329.63,392.00,440.00,523.25,440.00,392.00,329.63,392.00,493.88,587.33,523.25,493.88,440.00,523.25,659.25,587.33];
+const BAS=[130.81,130.81,110.00,110.00,87.31,87.31,98.00,98.00];
+const ARP=[261.63,329.63,392.00,523.25];
+function music(){
+  if(D.mute)return;
+  const src=(CFG.music||MUSIC_SRC||'').trim();
+  if(src){
+    if(mt){clearInterval(mt);mt=null}
+    if(mus.getAttribute('src')!==src){mus.src=src;mus.load()}
+    if(mus.paused){mus.play().catch(()=>{})}
+    return;
+  }
+  mus.pause();
+  try{AC().resume()}catch(e){}
+  if(mt)return;
+  mt=setInterval(()=>{if(D.mute)return;try{const ctx=AC();if(ctx.state==='suspended')ctx.resume();const t=ctx.currentTime;const mod=ms%64<32?1:(ms%64<48?1.05946:1.12246);tone(MEL[ms%MEL.length]*mod,t,.24,'triangle',.045);if(ms%2===0)tone(BAS[(ms>>1)%BAS.length]*mod,t,.44,'sine',.065);if(ms%4===0)tone(ARP[(ms>>2)%ARP.length]*mod,t+.06,.18,'sine',.025);ms++}catch(e){}},220);
+}
+function sfx(k){if(D.mute)return;try{const t=AC().currentTime;(k==='ok'?[660,880]:k==='ko'?[220,150]:[523,659,784,1047]).forEach((f,i)=>tone(f,t+i*.09,.25,k==='ko'?'sawtooth':'triangle',.12))}catch(e){}}
+
+/* ---------- LOGO CHZ & RÉGLAGES ---------- */
+const DEFLOGO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#6c3df4"/><text x="48" y="58" font-size="30" font-weight="800" font-family="sans-serif" text-anchor="middle" fill="#ffc832">chz</text></svg>');
+const logo=()=>((CFG.logo||LOGO_SRC||'').trim())||DEFLOGO;
+function applyCfg(){
+  document.querySelectorAll('.foot img').forEach(i=>i.src=logo());
+  const m=(CFG.music||MUSIC_SRC||'').trim();
+  if(m){
+    if(mt){clearInterval(mt);mt=null}
+    if(mus.getAttribute('src')!==m){mus.src=m;mus.load()}
+    if(!D.mute&&ME)mus.play().catch(()=>{});
+  }else{
+    mus.pause();
+    mus.removeAttribute('src');
+    if(!D.mute&&ME)music();
+  }
+}
+const foot=()=>`<div class="foot"><p>From infinity and Beyond</p><button type="button" class="logo-btn" data-adm="1" aria-label="Accéder à l’administration via le logo chz"><img src="${logo()}" alt="Logo chz"><span class="f">Admin chz</span></button></div>`;
+
+ 
 /* ---------- BOUTIQUE : AVATARS & COMPAGNONS ---------- */
 const AVATARS=[
   {id:'av-default',e:'🛡️',n:'Gardien cadet',d:'Avatar de départ éthique',price:0},
@@ -138,51 +168,13 @@ const persist=async()=>{if(!ME)return;if(Object.keys(S.seen).length>500)S.seen={
   try{if(DB){const s=await T(DB.doc('config/site').get());if(s&&s.exists){CFG=Object.assign({},CFG,s.data());applyCfg()}}}catch(e){}
 })();
 
-/* ---------- MUSIQUE & EFFETS ---------- */
-const mus=new Audio();mus.loop=true;mus.volume=.55;let AC_,mt,ms=0;
-const AC=()=>AC_||(AC_=new(window.AudioContext||window.webkitAudioContext)());
-function tone(f,t,d,ty,v){try{const a=AC(),o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
-const MEL=[329.63,392.00,440.00,523.25,440.00,392.00,329.63,392.00,493.88,587.33,523.25,493.88,440.00,523.25,659.25,587.33];
-const BAS=[130.81,130.81,110.00,110.00,87.31,87.31,98.00,98.00];
-const ARP=[261.63,329.63,392.00,523.25];
-function music(){
-  if(D.mute)return;
-  const src=(CFG.music||MUSIC_SRC||'').trim();
-  if(src){
-    if(mt){clearInterval(mt);mt=null}
-    if(mus.getAttribute('src')!==src){mus.src=src;mus.load()}
-    if(mus.paused){mus.play().catch(()=>{})}
-    return;
-  }
-  mus.pause();
-  try{AC().resume()}catch(e){}
-  if(mt)return;
-  mt=setInterval(()=>{if(D.mute)return;try{const ctx=AC();if(ctx.state==='suspended')ctx.resume();const t=ctx.currentTime;const mod=ms%64<32?1:(ms%64<48?1.05946:1.12246);tone(MEL[ms%MEL.length]*mod,t,.24,'triangle',.045);if(ms%2===0)tone(BAS[(ms>>1)%BAS.length]*mod,t,.44,'sine',.065);if(ms%4===0)tone(ARP[(ms>>2)%ARP.length]*mod,t+.06,.18,'sine',.025);ms++}catch(e){}},220);
-}
-function sfx(k){if(D.mute)return;try{const t=AC().currentTime;(k==='ok'?[660,880]:k==='ko'?[220,150]:[523,659,784,1047]).forEach((f,i)=>tone(f,t+i*.09,.25,k==='ko'?'sawtooth':'triangle',.12))}catch(e){}}
+
 
 /* ---------- FOND ANIMÉ ---------- */
 (function(){const c=$('#bg'),x=c.getContext&&c.getContext('2d');if(!x)return;let dr=[];const rs=()=>{c.width=innerWidth||360;c.height=innerHeight||640;dr=Array.from({length:Math.max(1,Math.ceil(c.width/22))},()=>R(40))};rs();addEventListener('resize',rs);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let lt=0;const CH='01ABCDEF{}<>/$#@'.split('');
 const L=ts=>{if(ts-lt>80){lt=ts;x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.1)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';x.font='16px monospace';dr.forEach((y,i)=>{x.fillStyle=R(9)?'rgba(108,61,244,.4)':'rgba(255,79,154,.5)';x.fillText(pick(CH),i*22,y*20);dr[i]=y*20>c.height&&R(10)>8?0:y+1})}requestAnimationFrame(L)};requestAnimationFrame(L)})();
 
-/* ---------- LOGO CHZ & RÉGLAGES ---------- */
-const DEFLOGO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#6c3df4"/><text x="48" y="58" font-size="30" font-weight="800" font-family="sans-serif" text-anchor="middle" fill="#ffc832">chz</text></svg>');
-const logo=()=>((CFG.logo||LOGO_SRC||'').trim())||DEFLOGO;
-function applyCfg(){
-  document.querySelectorAll('.foot img').forEach(i=>i.src=logo());
-  const m=(CFG.music||MUSIC_SRC||'').trim();
-  if(m){
-    if(mt){clearInterval(mt);mt=null}
-    if(mus.getAttribute('src')!==m){mus.src=m;mus.load()}
-    if(!D.mute&&ME)mus.play().catch(()=>{});
-  }else{
-    mus.pause();
-    mus.removeAttribute('src');
-    if(!D.mute&&ME)music();
-  }
-}
-const foot=()=>`<div class="foot"><p>From infinity and Beyond</p><button type="button" class="logo-btn" data-adm="1" aria-label="Accéder à l’administration via le logo chz"><img src="${logo()}" alt="Logo chz"><span class="f">Admin chz</span></button></div>`;
-
+ 
 /* ---------- CONNEXION ---------- */
 const rc=()=>[0,0,0].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[R(32)]).join('');
 function hdr(){
